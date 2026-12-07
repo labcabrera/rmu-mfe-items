@@ -1,0 +1,38 @@
+@startuml c4-component
+!include <C4/C4_Component>
+
+title rmu-mfe-items - Components
+
+System_Ext(shell, "rmu-mfe-shell", "Host application: sign-in, layout and routes to the remotes.")
+System_Ext(assets, "rmu-mfe-assets", "Static images and translations.")
+System_Ext(items_api, "rmu-api-items", "Item catalog, item modifiers and treasure tables.")
+System_Ext(core_api, "rmu-api-core", "Realms, skills and enumerations.")
+System_Ext(strategic_api, "rmu-api-strategic", "Campaigns, characters and treasure.")
+System_Ext(tables_api, "rmu-api-attack-tables", "Attack, critical and fumble tables.")
+System_Ext(spells_api, "rmu-api-spells", "Spell lists.")
+System_Ext(media_api, "rmu-api-media", "Images uploaded by users.")
+
+System_Boundary(items, "rmu-mfe-items") {
+  Component(remote, "Remote entry", "Webpack Module Federation", "Exposes the application to the shell as items/ItemsApp.")
+  Component(app, "Application and routes", "React Router", "Maps each path under /items to a page, loaded on demand.")
+  Component(item_pages, "Item pages", "React, MUI", "List, view and form of the item catalog.")
+  Component(treasure_pages, "Treasure tables page", "React, MUI", "The treasure tables next to the treasure roll, and the award to a character.")
+  Component(shared_lib, "Shared library", "rmu-react-shared-lib", "UI components, API clients, access checks and translation helpers, bundled into the remote.")
+}
+
+Rel(shell, remote, "Loads items-app.js and mounts", "Module Federation")
+Rel(remote, app, "Renders")
+Rel(app, item_pages, "Routes to")
+Rel(app, treasure_pages, "Routes to")
+Rel(item_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(treasure_pages, shared_lib, "Builds its screens and calls the APIs with")
+Rel(shared_lib, items_api, "Reads and changes items, reads the treasure tables", "REST/HTTPS")
+Rel(shared_lib, core_api, "Reads realms, skills and enumerations", "REST/HTTPS")
+Rel(shared_lib, strategic_api, "Works out a treasure and awards it to a character", "REST/HTTPS")
+Rel(shared_lib, tables_api, "Lists the attack and fumble tables", "REST/HTTPS")
+Rel(shared_lib, spells_api, "Lists the spell lists", "REST/HTTPS")
+Rel(shared_lib, media_api, "Lists and uploads the images of the items", "REST/HTTPS")
+Rel(shared_lib, assets, "Loads images and translations", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
