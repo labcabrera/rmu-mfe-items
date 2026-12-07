@@ -1,0 +1,30 @@
+@startuml c4-context
+!include <C4/C4_Context>
+
+title rmu-mfe-items - System context
+
+Person(user, "Player or game master", "Browses the item catalog, edits the items of the realms they write in and rolls on the treasure tables.")
+System(items, "rmu-mfe-items", "Micro frontend for the item catalog and the treasure tables of RMU Engine.")
+System_Ext(shell, "rmu-mfe-shell", "Host application: sign-in, layout and routes to the remotes.")
+System_Ext(assets, "rmu-mfe-assets", "Static images and translations.")
+System_Ext(items_api, "rmu-api-items", "Item catalog, item modifiers and treasure tables.")
+System_Ext(core_api, "rmu-api-core", "Realms, skills and enumerations.")
+System_Ext(strategic_api, "rmu-api-strategic", "Campaigns, characters and treasure.")
+System_Ext(tables_api, "rmu-api-attack-tables", "Attack, critical and fumble tables.")
+System_Ext(spells_api, "rmu-api-spells", "Spell lists.")
+System_Ext(media_api, "rmu-api-media", "Images uploaded by users.")
+System_Ext(keycloak, "Keycloak", "Identity provider of the rmu realm.")
+
+Rel(user, shell, "Opens RMU Engine in", "HTTPS")
+Rel(shell, items, "Loads and mounts under /items", "Module Federation")
+Rel(shell, keycloak, "Signs the user in", "OIDC")
+Rel(items, items_api, "Reads and changes items, reads the treasure tables", "REST/HTTPS")
+Rel(items, core_api, "Reads realms, skills and enumerations", "REST/HTTPS")
+Rel(items, strategic_api, "Works out a treasure and awards it to a character", "REST/HTTPS")
+Rel(items, tables_api, "Lists the attack and fumble tables", "REST/HTTPS")
+Rel(items, spells_api, "Lists the spell lists", "REST/HTTPS")
+Rel(items, media_api, "Lists and uploads the images of the items", "REST/HTTPS")
+Rel(items, assets, "Loads images and translations", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
